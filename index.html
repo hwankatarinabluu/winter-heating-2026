@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>2026 겨울 난방비·전기히터 누진세 10초 계산기</title>
+  <meta name="description" content="전기히터·온풍기·가열식 가습기·전기장판 하루 몇 시간 쓰면 전기세가 얼마나 오를까? 2026 한전 주택용 저압·고압 누진세와 3구간 폭탄 여부를 10초 만에 계산합니다." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="2026 겨울 난방비·전기히터 누진세 10초 계산기" />
+  <meta property="og:description" content="온풍기 2000W vs 저전력 카본히터 800W 월 전기세 차이, 누진 3구간 진입 여부를 10초 만에 확인하세요." />
+  <meta property="og:url" content="https://hwankatarinabluu.github.io/winter-heating-2026/" />
+  <link rel="canonical" href="https://hwankatarinabluu.github.io/winter-heating-2026/" />
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --ink: #111827;
+      --muted: #4b5563;
+      --line: #e5e7eb;
+      --accent: #ea580c;
+      --accent-soft: #fff7ed;
+      --warn: #b91c1c;
+      --warn-soft: #fef2f2;
+      --ok: #047857;
+      --ok-soft: #ecfdf5;
+      --blue: #1d4ed8;
+      --blue-soft: #eff6ff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 28px 16px 64px;
+    }
+    .top-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .top-nav a {
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 6px 12px;
+    }
+    .top-nav a.active {
+      color: var(--accent);
+      border-color: #fdba74;
+      background: var(--accent-soft);
+    }
+    .hero {
+      background: #111827;
+      color: #ffffff;
+      border-radius: 20px;
+      padding: 28px 24px;
+      margin-bottom: 20px;
+    }
+    .eyebrow {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(234, 88, 12, 0.22);
+      color: #fdba74;
+      margin-bottom: 12px;
+    }
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: clamp(23px, 4vw, 32px);
+      font-weight: 900;
+      line-height: 1.28;
+    }
+    .hero p {
+      margin: 0;
+      color: #d1d5db;
+      font-size: 15px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 780px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 22px 20px;
+    }
+    .card h2 {
+      margin: 0 0 14px;
+      font-size: 18px;
+      font-weight: 800;
+    }
+    .field { margin-bottom: 16px; }
+    .field label {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 7px;
+    }
+    .field label span {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+    .seg {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .seg button, .presets button {
+      appearance: none;
+      border: 1px solid var(--line);
+      background: #f9fafb;
+      color: var(--ink);
+      border-radius: 11px;
+      padding: 10px 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: border-color .15s, background .15s;
+    }
+    .seg button.active, .presets button.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: #9a3412;
+    }
+    .presets {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .presets small {
+      display: block;
+      font-weight: 500;
+      color: var(--muted);
+      font-size: 11px;
+      margin-top: 2px;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    input[type="number"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .result-box {
+      border-radius: 16px;
+      padding: 18px;
+      background: #f9fafb;
+      border: 1px solid var(--line);
+      margin-bottom: 14px;
+    }
+    .result-main {
+      font-size: clamp(28px, 5vw, 36px);
+      font-weight: 900;
+      color: var(--accent);
+      margin: 4px 0 6px;
+      letter-spacing: -0.02em;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .badge.ok { background: var(--ok-soft); color: var(--ok); }
+    .badge.warn { background: var(--warn-soft); color: var(--warn); }
+    .kv {
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .kv:last-child { border-bottom: 0; }
+    .kv strong { font-weight: 800; }
+    .compare-box {
+      background: var(--blue-soft);
+      border: 1px solid #bfdbfe;
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-size: 13.5px;
+      color: #1e3a8a;
+      margin-top: 12px;
+    }
+    .btn-copy {
+      width: 100%;
+      margin-top: 14px;
+      padding: 13px 16px;
+      border: 0;
+      border-radius: 12px;
+      background: #111827;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .guides {
+      margin-top: 22px;
+    }
+    .guides h2 {
+      font-size: 19px;
+      font-weight: 900;
+      margin: 0 0 12px;
+    }
+    .guide-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    @media (max-width: 680px) {
+      .guide-grid { grid-template-columns: 1fr; }
+    }
+    .guide-card {
+      display: block;
+      text-decoration: none;
+      color: inherit;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px;
+      transition: border-color .15s;
+    }
+    .guide-card:hover { border-color: var(--accent); }
+    .guide-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: #9a3412;
+      margin-bottom: 6px;
+    }
+    .guide-card h3 {
+      margin: 0 0 5px;
+      font-size: 15px;
+      font-weight: 800;
+      line-height: 1.35;
+    }
+    .guide-card p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .footnote {
+      margin-top: 22px;
+      font-size: 12px;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav class="top-nav" aria-label="도구 이동">
+      <a href="https://hwankatarinabluu.github.io/">전체 허브</a>
+      <a href="https://hwankatarinabluu.github.io/winter-heating-2026/" class="active">겨울 난방비·전기세 계산기</a>
+      <a href="https://hwankatarinabluu.github.io/yearend-tax-2026/">2026 연말정산 계산기</a>
+      <a href="https://blog.naver.com/endy619" target="_blank" rel="noopener">실전 비교 블로그</a>
+    </nav>
+
+    <header class="hero">
+      <span class="eyebrow">2026 한전 주택용 누진세 반영 · 무료 계산기</span>
+      <h1>겨울 전기히터·난방가전 전기세 10초 계산기</h1>
+      <p>우리 집 평소 전기 사용량에 히터·가습기·전기장판을 더했을 때 누진 3구간(400kWh 초과) 폭탄이 뜨는지 바로 확인하세요.</p>
+    </header>
+
+    <section class="grid">
+      <div class="card">
+        <h2>1. 우리 집 전기·난방가전 입력</h2>
+
+        <div class="field">
+          <label>주거 형태 (한전 주택용 요금제)</label>
+          <div class="seg" role="group" aria-label="주거 형태 선택">
+            <button type="button" id="btnLow" class="active">저압 (단독·빌라·오피스텔)</button>
+            <button type="button" id="btnHigh">고압 (대단지 아파트)</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>평소 월 전기 사용량 (난방기 제외) <span id="baseKwhLabel">260 kWh</span></label>
+          <input type="range" id="baseKwh" min="80" max="600" step="10" value="260" />
+        </div>
+
+        <div class="field">
+          <label>추가할 겨울 가전 선택</label>
+          <div class="presets" id="presetGrid">
+            <button type="button" class="active" data-w="800" data-name="저전력 카본히터 (800W)">저전력 카본히터<small>800W · 약~중단</small></button>
+            <button type="button" data-w="2000" data-name="고출력 온풍기 (2000W)">고출력 온풍기<small>2000W · 강풍</small></button>
+            <button type="button" data-w="1500" data-name="라디에이터·전기난로 (1500W)">라디에이터·난로<small>1500W · 일반</small></button>
+            <button type="button" data-w="400" data-name="가열식 가습기 (400W)">가열식 가습기<small>400W · 유지 평균</small></button>
+            <button type="button" data-w="150" data-name="전기장판·온수매트 (150W)">전기장판·온수매트<small>150W · 취침 유지</small></button>
+            <button type="button" data-w="1000" data-name="컨벡터·미니히터 (1000W)">컨벡터·미니히터<small>1000W · 1인방</small></button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>소비전력 직접 조정 (W) <span id="wattLabel">800 W</span></label>
+          <input type="number" id="wattInput" min="50" max="4000" step="50" value="800" />
+        </div>
+
+        <div class="field">
+          <label>하루 사용 시간 <span id="hoursLabel">4시간 / 일</span></label>
+          <input type="range" id="hoursInput" min="1" max="16" step="0.5" value="4" />
+        </div>
+
+        <div class="field" style="margin-bottom:0;">
+          <label>한 달 사용 일수 <span id="daysLabel">30일 / 월</span></label>
+          <input type="range" id="daysInput" min="5" max="31" step="1" value="30" />
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>2. 예상 전기요금 &amp; 누진세 판정</h2>
+
+        <div class="result-box">
+          <span id="tierBadge" class="badge ok">누진 2구간 유지</span>
+          <div style="font-size:13px;color:var(--muted);">이 난방가전으로 늘어나는 월 전기요금</div>
+          <div class="result-main" id="extraBill">+25,130원</div>
+          <div style="font-size:13px;color:var(--muted);" id="extraKwhText">추가 전력량 96 kWh · 합계 356 kWh</div>
+        </div>
+
+        <div>
+          <div class="kv"><span>평소 예상 전기요금</span><strong id="baseBill">40,390원</strong></div>
+          <div class="kv"><span>난방가전 추가 후 총 요금</span><strong id="totalBill">65,520원</strong></div>
+          <div class="kv"><span>적용 누진 구간</span><strong id="tierDetail">2구간 (201~400kWh)</strong></div>
+          <div class="kv"><span>시간당 체감 전기세</span><strong id="perHourBill">약 209원 / 시간</strong></div>
+        </div>
+
+        <div class="compare-box" id="savingTip"></div>
+
+        <button type="button" class="btn-copy" id="copyBtn">계산 결과 요약 복사하기 (카톡·카페 공유용)</button>
+      </div>
+    </section>
+
+    <section class="guides">
+      <h2>난방비 바로 줄이는 실전 비교 가이드</h2>
+      <div class="guide-grid">
+        <a class="guide-card" href="https://blog.naver.com/endy619/224506942724" target="_blank" rel="noopener">
+          <span class="guide-tag">저전력 히터 비교</span>
+          <h3>저전력 나노카본 히터 2종 비교 (신일 타워형 vs 소형 미니)</h3>
+          <p>2000W 온풍기 대신 800~1000W대 복사열 카본히터로 누진 3구간 피하는 법과 스펙 비교.</p>
+        </a>
+        <a class="guide-card" href="https://blog.naver.com/endy619/224507082095" target="_blank" rel="noopener">
+          <span class="guide-tag">겨울 습도·난방</span>
+          <h3>올스텐 가열식 가습기 2종 비교 (끌리젠 6L vs 르젠 SUS316 4L)</h3>
+          <p>가열식 가습기 적정 습도(50%)만 유지해도 실내 체감온도가 올라 난방비를 줄입니다.</p>
+        </a>
+        <a class="guide-card" href="https://link.coupang.com/a/jgCrsBGh6O" target="_blank" rel="noopener">
+          <span class="guide-tag">창문 단열 1위 · 쿠팡</span>
+          <h3>무점착 3중 에어캡(뽁뽁이) 단열 시트 베스트 보기</h3>
+          <p>창문 외풍만 막아도 실내 온도가 2~3도 올라 히터 가동 시간을 절반 가까이 줄일 수 있습니다.</p>
+        </a>
+        <a class="guide-card" href="https://link.coupang.com/a/jgCsRZ894m" target="_blank" rel="noopener">
+          <span class="guide-tag">외풍 차단 · 쿠팡</span>
+          <h3>겨울 창문·현관문 틈새 단열 문풍지 인기 상품 보기</h3>
+          <p>만 원 미만으로 창틀·현관문 찬바람을 바로 차단하는 가성비 단열 필수템.</p>
+        </a>
+        <a class="guide-card" href="https://blog.naver.com/endy619/224507258331" target="_blank" rel="noopener">
+          <span class="guide-tag">1등급 상시 절전</span>
+          <h3>삼성 비스포크 김치냉장고 1등급 2종 비교 (490L vs 키친핏 313L)</h3>
+          <p>365일 켜두는 냉장고·김치냉장고 1등급 교체로 기본 전기 사용량(kWh)을 낮추세요.</p>
+        </a>
+        <a class="guide-card" href="https://hwankatarinabluu.github.io/yearend-tax-2026/">
+          <span class="guide-tag">12월 필수 계산기</span>
+          <h3>2026 연말정산 카드 공제 · 연금저축 환급 10초 계산기</h3>
+          <p>12월 가전·선물 결제 전 신용 vs 체크카드 최적 구간과 최대 148.5만 원 환급 확인.</p>
+        </a>
+      </div>
+    </section>
+
+    <footer class="footnote">
+      <strong>계산 기준 안내:</strong> 한전 주택용 전력(비하계 9~6월) 누진요금표(저압 910/1,600/7,300원 · 120.0/214.6/307.3원, 고압 730/1,260/6,060원 · 105.0/174.0/242.3원, 동계 1,000kWh 초과 슈퍼유저 단가, 기후환경요금 9원 + 연료비조정요금 5원, 부가세 10% + 전력산업기반기금 3.2%)를 반영한 추정치입니다. 복지할인·다가구·필수사용량 공제 등은 실제 고지서와 다를 수 있습니다.<br />
+      ※ 이 페이지의 쿠팡 링크는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다. 블로그 내 제휴 링크는 네이버 쇼핑 커넥트·여행 커넥트 활동의 일환으로 수수료를 제공받을 수 있습니다.
+    </footer>
+  </div>
+
+  <script>
+    const state = {
+      type: 'low',
+      baseKwh: 260,
+      watt: 800,
+      applianceName: '저전력 카본히터 (800W)',
+      hours: 4,
+      days: 30
+    };
+
+    function calcKepcoBill(kwh, type) {
+      const k = Math.max(0, kwh);
+      const isLow = type === 'low';
+      let baseFee = 0;
+      if (k <= 200) baseFee = isLow ? 910 : 730;
+      else if (k <= 400) baseFee = isLow ? 1600 : 1260;
+      else baseFee = isLow ? 7300 : 6060;
+
+      const r1 = isLow ? 120.0 : 105.0;
+      const r2 = isLow ? 214.6 : 174.0;
+      const r3 = isLow ? 307.3 : 242.3;
+      const rSuper = isLow ? 736.2 : 601.3;
+
+      let energyFee = 0;
+      if (k <= 200) {
+        energyFee = k * r1;
+      } else if (k <= 400) {
+        energyFee = 200 * r1 + (k - 200) * r2;
+      } else if (k <= 1000) {
+        energyFee = 200 * r1 + 200 * r2 + (k - 400) * r3;
+      } else {
+        energyFee = 200 * r1 + 200 * r2 + 600 * r3 + (k - 1000) * rSuper;
+      }
+
+      const climateAndFuel = k * (9.0 + 5.0);
+      const subtotal = baseFee + energyFee + climateAndFuel;
+      const total = Math.floor((subtotal * 1.132) / 10) * 10;
+      return total;
+    }
+
+    function fmt(n) {
+      return Math.round(n).toLocaleString('ko-KR') + '원';
+    }
+
+    function tierInfo(kwh) {
+      if (kwh > 1000) return { label: '동계 슈퍼유저 (1,000kWh 초과)', warn: true, badge: '⚠️ 슈퍼유저 폭탄 구간 진입' };
+      if (kwh > 400) return { label: '누진 3구간 (401kWh~)', warn: true, badge: '⚠️ 누진 3구간(400kWh 초과) 진입' };
+      if (kwh > 200) return { label: '누진 2구간 (201~400kWh)', warn: false, badge: '누진 2구간 유지 (안전)' };
+      return { label: '누진 1구간 (0~200kWh)', warn: false, badge: '누진 1구간 유지 (최저 단가)' };
+    }
+
+    function update() {
+      const addKwh = (state.watt * state.hours * state.days) / 1000;
+      const totalKwh = state.baseKwh + addKwh;
+      const baseBill = calcKepcoBill(state.baseKwh, state.type);
+      const totalBill = calcKepcoBill(totalKwh, state.type);
+      const extra = totalBill - baseBill;
+      const perHour = extra / Math.max(1, state.hours * state.days);
+      const t = tierInfo(totalKwh);
+
+      document.getElementById('baseKwhLabel').textContent = state.baseKwh + ' kWh';
+      document.getElementById('wattLabel').textContent = state.watt.toLocaleString('ko-KR') + ' W';
+      document.getElementById('hoursLabel').textContent = state.hours + '시간 / 일';
+      document.getElementById('daysLabel').textContent = state.days + '일 / 월';
+
+      const badgeEl = document.getElementById('tierBadge');
+      badgeEl.textContent = t.badge;
+      badgeEl.className = 'badge ' + (t.warn ? 'warn' : 'ok');
+
+      document.getElementById('extraBill').textContent = '+' + fmt(extra);
+      document.getElementById('extraKwhText').textContent = `추가 전력량 ${addKwh.toFixed(1)} kWh · 월 총 ${totalKwh.toFixed(1)} kWh`;
+      document.getElementById('baseBill').textContent = fmt(baseBill);
+      document.getElementById('totalBill').textContent = fmt(totalBill);
+      document.getElementById('tierDetail').textContent = t.label;
+      document.getElementById('perHourBill').textContent = '약 ' + fmt(perHour) + ' / 시간';
+
+      // Compare 2000W fan heater vs 800W low-watt carbon heater at same usage
+      const bill2000 = calcKepcoBill(state.baseKwh + (2000 * state.hours * state.days) / 1000, state.type) - baseBill;
+      const bill800 = calcKepcoBill(state.baseKwh + (800 * state.hours * state.days) / 1000, state.type) - baseBill;
+      const diffSave = Math.max(0, bill2000 - bill800);
+      document.getElementById('savingTip').innerHTML =
+        `<strong>절약 비교 (하루 ${state.hours}시간 × ${state.days}일 기준):</strong><br/>` +
+        `2000W 온풍기 추가 요금 <strong>${fmt(bill2000)}</strong> vs 800W 저전력 카본히터 <strong>${fmt(bill800)}</strong> → 매달 <strong>${fmt(diffSave)}</strong> 차이납니다.`;
+    }
+
+    document.getElementById('btnLow').addEventListener('click', () => {
+      state.type = 'low';
+      document.getElementById('btnLow').classList.add('active');
+      document.getElementById('btnHigh').classList.remove('active');
+      update();
+    });
+    document.getElementById('btnHigh').addEventListener('click', () => {
+      state.type = 'high';
+      document.getElementById('btnHigh').classList.add('active');
+      document.getElementById('btnLow').classList.remove('active');
+      update();
+    });
+    document.getElementById('baseKwh').addEventListener('input', (e) => {
+      state.baseKwh = Number(e.target.value);
+      update();
+    });
+    document.getElementById('wattInput').addEventListener('input', (e) => {
+      state.watt = Math.max(50, Number(e.target.value) || 50);
+      state.applianceName = `직접 입력 (${state.watt}W)`;
+      document.querySelectorAll('#presetGrid button').forEach(b => b.classList.remove('active'));
+      update();
+    });
+    document.getElementById('hoursInput').addEventListener('input', (e) => {
+      state.hours = Number(e.target.value);
+      update();
+    });
+    document.getElementById('daysInput').addEventListener('input', (e) => {
+      state.days = Number(e.target.value);
+      update();
+    });
+    document.querySelectorAll('#presetGrid button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#presetGrid button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.watt = Number(btn.dataset.w);
+        state.applianceName = btn.dataset.name;
+        document.getElementById('wattInput').value = state.watt;
+        update();
+      });
+    });
+
+    document.getElementById('copyBtn').addEventListener('click', async () => {
+      const addKwh = (state.watt * state.hours * state.days) / 1000;
+      const baseBill = calcKepcoBill(state.baseKwh, state.type);
+      const totalBill = calcKepcoBill(state.baseKwh + addKwh, state.type);
+      const txt =
+        `[2026 겨울 난방비·전기세 계산 결과]\n` +
+        `- 주거: 주택용 ${state.type === 'low' ? '저압' : '고압(아파트)'} (평소 ${state.baseKwh}kWh)\n` +
+        `- 가전: ${state.applianceName} × 하루 ${state.hours}시간 × ${state.days}일\n` +
+        `- 추가 전기요금: +${fmt(totalBill - baseBill)} (총 ${fmt(totalBill)} / ${(state.baseKwh + addKwh).toFixed(1)}kWh)\n` +
+        `- 계산기 바로가기: https://hwankatarinabluu.github.io/winter-heating-2026/`;
+      try {
+        await navigator.clipboard.writeText(txt);
+        const btn = document.getElementById('copyBtn');
+        btn.textContent = '복사 완료! 카톡·스레드에 바로 붙여넣으세요';
+        setTimeout(() => { btn.textContent = '계산 결과 요약 복사하기 (카톡·카페 공유용)'; }, 2200);
+      } catch {}
+    });
+
+    update();
+  </script>
+</body>
+</html>
