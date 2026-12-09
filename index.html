@@ -6,10 +6,53 @@
   <title>2026 겨울 난방비·전기히터 누진세 10초 계산기</title>
   <meta name="description" content="전기히터·온풍기·가열식 가습기·전기장판 하루 몇 시간 쓰면 전기세가 얼마나 오를까? 2026 한전 주택용 저압·고압 누진세와 3구간 폭탄 여부를 10초 만에 계산합니다." />
   <meta property="og:type" content="website" />
+  <meta property="og:locale" content="ko_KR" />
+  <meta property="og:site_name" content="Picknote Lab 무료 계산기" />
   <meta property="og:title" content="2026 겨울 난방비·전기히터 누진세 10초 계산기" />
   <meta property="og:description" content="온풍기 2000W vs 저전력 카본히터 800W 월 전기세 차이, 누진 3구간 진입 여부를 10초 만에 확인하세요." />
   <meta property="og:url" content="https://hwankatarinabluu.github.io/winter-heating-2026/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="2026 겨울 난방비·전기히터 누진세 10초 계산기" />
+  <meta name="twitter:description" content="전기히터·온풍기·가열식 가습기 추가 시 한전 주택용 누진 3구간 진입 여부와 월 전기요금 증가액을 10초 만에 계산합니다." />
   <link rel="canonical" href="https://hwankatarinabluu.github.io/winter-heating-2026/" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "2026 겨울 난방비·전기히터 누진세 10초 계산기",
+        "url": "https://hwankatarinabluu.github.io/winter-heating-2026/",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "All",
+        "inLanguage": "ko-KR",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" },
+        "description": "한전 주택용 저압·고압 누진요금표를 반영해 전기히터·온풍기·가열식 가습기·전기장판 추가 사용 시 월 전기요금 증가액과 3구간 진입 여부를 계산합니다."
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "겨울 전기히터 누진 3구간 폭탄 기준은 몇 kWh인가요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "한전 주택용 비하계(9~6월) 기준으로 월 총 사용량이 400kWh를 초과하면 누진 3구간이 적용되어 기본요금과 kWh당 단가가 크게 올라갑니다."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "2000W 온풍기와 800W 저전력 카본히터의 월 전기세 차이는 얼마나 나나요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "평소 260kWh를 쓰는 주택용 저압 가정에서 하루 4시간씩 30일 쓰면 2000W 온풍기는 240kWh가 추가되어 3구간에 진입하지만, 800W 카본히터는 96kWh만 추가되어 2구간에 머물러 월 수만 원 이상 차이가 납니다."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
   <style>
     :root {
       --bg: #f6f7f9;
@@ -275,14 +318,70 @@
       font-size: 13px;
       color: var(--muted);
     }
-    .footnote {
+    .cross-bar {
       margin-top: 22px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 18px 20px;
+    }
+    .cross-bar h2 {
+      margin: 0 0 12px;
+      font-size: 16px;
+      font-weight: 900;
+    }
+    .cross-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 600px) {
+      .cross-grid { grid-template-columns: 1fr; }
+    }
+    .cross-link {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      color: var(--ink);
+      background: #f9fafb;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 11px 13px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .cross-link:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: #9a3412;
+    }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #111827;
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      display: none;
+      z-index: 99;
+      max-width: calc(100vw - 32px);
+      text-align: center;
+    }
+    .footnote {
+      margin-top: 18px;
       font-size: 12px;
       color: var(--muted);
       background: var(--surface);
       border: 1px solid var(--line);
       border-radius: 12px;
       padding: 14px 16px;
+      line-height: 1.65;
     }
   </style>
 </head>
@@ -365,12 +464,12 @@
 
         <div class="compare-box" id="savingTip"></div>
 
-        <button type="button" class="btn-copy" id="copyBtn">계산 결과 요약 복사하기 (카톡·카페 공유용)</button>
+        <button type="button" class="btn-copy" id="copyBtn">계산 결과 복사해서 공유하기</button>
       </div>
     </section>
 
-    <section class="guides">
-      <h2>난방비 바로 줄이는 실전 비교 가이드</h2>
+    <section class="guides" aria-label="실측 비교표 추천 (최신 공식몰 할인)">
+      <h2>실측 비교표 추천 (최신 공식몰 할인)</h2>
       <div class="guide-grid">
         <a class="guide-card" href="https://blog.naver.com/endy619/224506942724" target="_blank" rel="noopener">
           <span class="guide-tag">저전력 히터 비교</span>
@@ -383,33 +482,45 @@
           <p>가열식 가습기 적정 습도(50%)만 유지해도 실내 체감온도가 올라 난방비를 줄입니다.</p>
         </a>
         <a class="guide-card" href="https://link.coupang.com/a/jgCrsBGh6O" target="_blank" rel="noopener">
-          <span class="guide-tag">창문 단열 1위 · 쿠팡</span>
+          <span class="guide-tag">창문 단열 · 쿠팡 파트너스</span>
           <h3>무점착 3중 에어캡(뽁뽁이) 단열 시트 베스트 보기</h3>
           <p>창문 외풍만 막아도 실내 온도가 2~3도 올라 히터 가동 시간을 절반 가까이 줄일 수 있습니다.</p>
         </a>
         <a class="guide-card" href="https://link.coupang.com/a/jgCsRZ894m" target="_blank" rel="noopener">
-          <span class="guide-tag">외풍 차단 · 쿠팡</span>
+          <span class="guide-tag">외풍 차단 · 쿠팡 파트너스</span>
           <h3>겨울 창문·현관문 틈새 단열 문풍지 인기 상품 보기</h3>
           <p>만 원 미만으로 창틀·현관문 찬바람을 바로 차단하는 가성비 단열 필수템.</p>
         </a>
-        <a class="guide-card" href="https://blog.naver.com/endy619/224507258331" target="_blank" rel="noopener">
+        <a class="guide-card" href="https://blog.naver.com/endy619/224509903695" target="_blank" rel="noopener">
           <span class="guide-tag">1등급 상시 절전</span>
+          <h3>삼성 비스포크 AI 4도어 냉장고 1등급 vs 양문형 852L 비교</h3>
+          <p>365일 가동되는 냉장고를 1등급으로 교체해 기본 전력량(kWh)을 낮추는 법.</p>
+        </a>
+        <a class="guide-card" href="https://blog.naver.com/endy619/224507258331" target="_blank" rel="noopener">
+          <span class="guide-tag">1등급 김치냉장고</span>
           <h3>삼성 비스포크 김치냉장고 1등급 2종 비교 (490L vs 키친핏 313L)</h3>
-          <p>365일 켜두는 냉장고·김치냉장고 1등급 교체로 기본 전기 사용량(kWh)을 낮추세요.</p>
+          <p>상시 전력 부담을 줄이는 1등급 김치냉장고 4도어 vs 키친핏 3도어 실측 비교.</p>
         </a>
-        <a class="guide-card" href="https://hwankatarinabluu.github.io/yearend-tax-2026/">
-          <span class="guide-tag">12월 필수 계산기</span>
-          <h3>2026 연말정산 카드 공제 · 연금저축 환급 10초 계산기</h3>
-          <p>12월 가전·선물 결제 전 신용 vs 체크카드 최적 구간과 최대 148.5만 원 환급 확인.</p>
-        </a>
+      </div>
+    </section>
+
+    <section class="cross-bar" aria-label="다른 무료 계산기 4종 바로가기">
+      <h2>다른 무료 계산기 4종 바로가기</h2>
+      <div class="cross-grid">
+        <a class="cross-link" href="https://hwankatarinabluu.github.io/yearend-tax-2026/"><span>2026 연말정산 카드·연금저축 계산기</span><span>→</span></a>
+        <a class="cross-link" href="https://hwankatarinabluu.github.io/appliance-energy-2026/"><span>가전 1등급 vs 3등급 10년 전기세 계산기</span><span>→</span></a>
+        <a class="cross-link" href="https://hwankatarinabluu.github.io/bulk-unit-price-2026/"><span>생활용품 묶음 실결제 단가 계산기</span><span>→</span></a>
+        <a class="cross-link" href="https://hwankatarinabluu.github.io/vacuum-tco-2026/"><span>청소기 5년 총유지비(TCO) 계산기</span><span>→</span></a>
       </div>
     </section>
 
     <footer class="footnote">
       <strong>계산 기준 안내:</strong> 한전 주택용 전력(비하계 9~6월) 누진요금표(저압 910/1,600/7,300원 · 120.0/214.6/307.3원, 고압 730/1,260/6,060원 · 105.0/174.0/242.3원, 동계 1,000kWh 초과 슈퍼유저 단가, 기후환경요금 9원 + 연료비조정요금 5원, 부가세 10% + 전력산업기반기금 3.2%)를 반영한 추정치입니다. 복지할인·다가구·필수사용량 공제 등은 실제 고지서와 다를 수 있습니다.<br />
-      ※ 이 페이지의 쿠팡 링크는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다. 블로그 내 제휴 링크는 네이버 쇼핑 커넥트·여행 커넥트 활동의 일환으로 수수료를 제공받을 수 있습니다.
+      ※ 이 페이지의 쿠팡 링크는 <strong>쿠팡 파트너스</strong> 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다. 연결된 블로그 글 내 제휴 링크는 <strong>네이버 쇼핑 커넥트</strong> 활동의 일환으로 판매 발생 시 수수료를 제공받을 수 있습니다.
     </footer>
   </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite">복사 완료! 카톡·스레드에 붙여넣기 하세요</div>
 
   <script>
     const state = {
@@ -537,22 +648,42 @@
       });
     });
 
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2400);
+    }
+
     document.getElementById('copyBtn').addEventListener('click', async () => {
       const addKwh = (state.watt * state.hours * state.days) / 1000;
+      const totalKwh = state.baseKwh + addKwh;
       const baseBill = calcKepcoBill(state.baseKwh, state.type);
-      const totalBill = calcKepcoBill(state.baseKwh + addKwh, state.type);
+      const totalBill = calcKepcoBill(totalKwh, state.type);
+      const t = tierInfo(totalKwh);
       const txt =
-        `[2026 겨울 난방비·전기세 계산 결과]\n` +
-        `- 주거: 주택용 ${state.type === 'low' ? '저압' : '고압(아파트)'} (평소 ${state.baseKwh}kWh)\n` +
-        `- 가전: ${state.applianceName} × 하루 ${state.hours}시간 × ${state.days}일\n` +
-        `- 추가 전기요금: +${fmt(totalBill - baseBill)} (총 ${fmt(totalBill)} / ${(state.baseKwh + addKwh).toFixed(1)}kWh)\n` +
-        `- 계산기 바로가기: https://hwankatarinabluu.github.io/winter-heating-2026/`;
+        `[2026 겨울 난방비·전기세 10초 계산] ${state.applianceName} × 하루 ${state.hours}시간 × ${state.days}일\n` +
+        `월 추가 전기요금 +${fmt(totalBill - baseBill)} (총 ${fmt(totalBill)} · ${totalKwh.toFixed(1)}kWh · ${t.label})\n` +
+        `무료 계산기: https://hwankatarinabluu.github.io/winter-heating-2026/`;
       try {
         await navigator.clipboard.writeText(txt);
-        const btn = document.getElementById('copyBtn');
-        btn.textContent = '복사 완료! 카톡·스레드에 바로 붙여넣으세요';
-        setTimeout(() => { btn.textContent = '계산 결과 요약 복사하기 (카톡·카페 공유용)'; }, 2200);
-      } catch {}
+        showToast('복사 완료! 카톡·스레드에 붙여넣기 하세요');
+      } catch {
+        const ta = document.createElement('textarea');
+        ta.value = txt;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('복사 완료! 카톡·스레드에 붙여넣기 하세요');
+        } catch {
+          alert(txt);
+        }
+        document.body.removeChild(ta);
+      }
     });
 
     update();
